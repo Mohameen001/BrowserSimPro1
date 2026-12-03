@@ -1,33 +1,25 @@
-# BrowserSim Pro — Android Studio Project
+# BrowserSim Pro — Web-first project
 
-This is the native Android client project for BrowserSim Pro.
+BrowserSim Pro is being developed as a browser-based website. The deployable website lives in the `web/` directory.
 
-## What it includes
-- Native Android app interface.
-- Built-in Android WebView for opening websites on the phone.
-- Remote test controls for Windows/Linux/Android device profiles.
-- Browser engine selection: Chrome/Chromium, Firefox, WebKit, and Edge (Edge requires a Windows runner).
-- Fast/normal/slow network profiles.
-- API-key protected connection to a remote Playwright runner.
-- Proxy/IP configuration is managed securely on the backend with environment secrets.
+## Deploy the website with Vercel
 
-## Important technical distinction
-The Android app's built-in WebView is the actual on-phone browsing component. Desktop browser engines and cross-OS tests run on the remote Playwright server. Selecting Android/Windows/Linux configures a test profile; it does not boot a full operating system emulator. WebView is not a replacement for the separately installed Chrome or Firefox apps.
+1. Import this GitHub repository into Vercel.
+2. Select the `web` directory as the **Root Directory** in Vercel project settings.
+3. Use the Vite framework preset. The project includes the build configuration.
+4. Add the server-side environment variables `RUNNER_URL` and `RUNNER_API_KEY` after the Playwright runner is hosted.
+5. Deploy the `web-first` branch.
 
-## Build APK with Android Studio
-1. Install Android Studio on a Windows, macOS or Linux computer.
-2. Extract this ZIP.
-3. In Android Studio choose **Open** and select the extracted `BrowserSimPro-AndroidStudio` folder (the one containing `settings.gradle.kts`).
-4. Allow Gradle sync. Use JDK 17 when prompted.
-5. Connect an Android phone with USB debugging enabled, or choose an emulator.
-6. Click **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-7. The debug APK is normally created at `app/build/outputs/apk/debug/app-debug.apk`.
-8. Transfer that APK to your Android phone and tap it to install. Allow installation from that source if Android asks.
+## Architecture
 
-For a release APK, use **Build > Generate Signed Bundle / APK > APK**, create a signing key, and keep the keystore private.
+- **Website:** React + Vite in `web/`, hosted on Vercel.
+- **API proxy:** Vercel functions in `web/api/`. The private runner key stays on the server.
+- **Browser engine:** Existing Express + Playwright service in `backend/`, hosted separately on a persistent container-capable service.
 
-## Configure the backend
-Enter the HTTPS backend base URL and private API key in the app. The backend must implement the API described in `backend/README.md`, use an allowlist of authorized target websites, and run Playwright in a persistent/container-capable environment.
+The Playwright runner is not a Vercel serverless function. It launches browser engines and requires a persistent/container-capable runtime. Configure `API_KEY` and `TARGET_ALLOWLIST` on the runner host. Only authorized domains on that allowlist can be tested.
 
-## Build limitation in this package
-This environment does not include the Android SDK or Gradle, so a compiled APK cannot be produced here. The complete Android Studio source project and build configuration are included; Android Studio can compile it.
+## Legacy Android source
+
+The previous Android Studio source is retained in `app/` and the Gradle files as a backup. Android APK automation has been removed from the `web-first` branch. Vercel must use `web/` as its Root Directory, so it builds only the website.
+
+See [web/README.md](web/README.md) for frontend setup and [backend/README.md](backend/README.md) for runner setup.
